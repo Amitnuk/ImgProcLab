@@ -77,7 +77,7 @@ int main(int argc, char* argv[])
     d_output.download(oOutputImageCUDA);
 
     float fMine2CPU = compareImage(oDstImage(oRoi), oOutputImageCPU(oRoi));
-    float fMine2CUDA = compareImage(oDstImage(oRoi), oOutputImageCPU(oRoi));
+    float fMine2CUDA = compareImage(oDstImage(oRoi), oOutputImageCUDA(oRoi));
 
     if(std::stoi(argv[4]))
     {
