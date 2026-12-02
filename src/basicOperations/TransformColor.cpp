@@ -1,6 +1,7 @@
 #include "ImgProc/basicOperations/TransformColor.hpp"
 #include "ImgProc/cuda/basicOperations/colorConversion/iplCuda.hpp"
 #include "ImgProc/cuda/basicOperations/colorConversion/iplData.hpp"
+#include "common/benchmark.hpp"
 #include <cmath>
 #include <iostream>
 #include <opencv2/core/cuda.hpp>
@@ -16,8 +17,8 @@ namespace ImgProcLab
     namespace basicOps
     {
 
-        rgb2gray::rgb2gray(const cv::Mat oImage)
-        : m_oInputImage(oImage)
+        rgb2gray::rgb2gray(cv::Mat& oDstImage, const cv::Mat oSrcImage)
+        : m_oInputImage{oSrcImage}
         {
 
             if(m_oInputImage.empty())
@@ -28,11 +29,11 @@ namespace ImgProcLab
 
             if(m_oInputImage.type() != CV_8UC3)
             {
-                throw std::runtime_error("Only support CV_8UC3 as image type");
+                throw std::runtime_error("Gray convertion Only support CV_8UC3 as image type");
             }
 
 
-            auto [iWidth, iHeight] = oImage.size();
+            auto [iWidth, iHeight] = m_oInputImage.size();
             std::cout << "Gaussian Filter" << std::endl;
             std::cout << "(height, width)="
                       << "(" << iHeight << "," << iWidth << ")" << std::endl;
@@ -41,7 +42,22 @@ namespace ImgProcLab
 
             uchar* pImage = m_oInputImage.ptr<uchar>();
             m_eColorConversionData = detail::prepareGrayConversion(pImage, iHeight, iWidth);
+            int iWarmup = 0;
+            int iIterations = 1;
+            Benchmark oBenchmark(iWarmup, iIterations);
+            oBenchmark.run([&]()
+                           { apply(); },
+                           USE::MINE,
+                           DEVICE::CUDA);
+
+            m_eColorConversionData.m_eCudaExecutionContext.m_oDeviceOutputs.copyFromDevice(oDstImage.data);
         }
+
+        void rgb2gray::apply()
+        {
+            ImgProcLab::detail::iplRGB2GRAY(m_eColorConversionData, Separable::FALSE);
+        }
+
     } // namespace basicOps
 
 } // namespace ImgProcLab

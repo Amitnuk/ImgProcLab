@@ -13,7 +13,7 @@ namespace ImgProcLab
         {
           public:
             // TODO: Optimize rgb2gray Constructor
-            explicit rgb2gray(const cv::Mat oImage);
+            explicit rgb2gray(cv::Mat& oDstImage, const cv::Mat oSrcImage);
 
 
             rgb2gray(const rgb2gray&) = delete;
@@ -41,18 +41,16 @@ namespace ImgProcLab
             }
 
             ~rgb2gray() = default;
-            // TODO:
-            //  orgb2gray..getGaussianData() performs a move so orgb2gray does not have it anymore, should allow copy, Array should be copiable
 
-            const detail::ColorConversion& getColorConversionData() const { return std::move(m_eColorConversionData); }; // const lvalue can be initialized with rvalue(1)
-            detail::ColorConversion&& getColorConversionData() { return std::move(m_eColorConversionData); }             // rvalue can be initialized with rvalue(2)
-                                                                                                                         // const detail::GaussianData& getGaussianData() {return m_eGaussianData;}; //const lvalue can be initialized with lvalue(3)
+            const detail::ColorConversion& getColorConversionData() const { return std::move(m_eColorConversionData); };
+            detail::ColorConversion&& getColorConversionData() { return std::move(m_eColorConversionData); }
             const cv::Mat getImage() const { return m_oInputImage; }
 
           private:
             cv::Mat m_oInputImage;
             cv::Mat m_oOutputImage;
             detail::ColorConversion m_eColorConversionData;
+            void apply();
         };
     } // namespace basicOps
 

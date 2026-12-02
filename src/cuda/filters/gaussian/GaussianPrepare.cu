@@ -1,5 +1,6 @@
 #include "ImgProc/cuda/filters/gaussian/GaussianCuda.hpp"
 #include "ImgProc/cuda/filters/gaussian/GaussianData.hpp"
+#include "common/GaussianUtils.hpp"
 #include "common/ImgProcLabUtils.hpp"
 #include "cuda/common/CudaUtils.hpp"
 #include "math/Array3D.hpp"
@@ -120,7 +121,7 @@ namespace ImgProcLab::detail
 
             eData.m_eCudaExecutionContext.m_oKernel.allocate(iKernelSizeInBytes);
 
-            if(eVersion == METHOD::CONSTANT)
+            if(eVersion == METHOD::CONSTANT || eVersion == METHOD::SHARED_CONSTANT)
             {
                 CUDA_CHECK(cudaMemcpyToSymbol(GFILTER, eData.m_aCoeficients.data(), iKernelSizeInBytes));
                 // float values[MAX_KERNEL_SIZE * MAX_KERNEL_SIZE] = {};

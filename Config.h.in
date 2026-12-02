@@ -1,0 +1,8 @@
+#pragma once
+#include <string>
+
+
+inline std::string GetBenchmarkDir()
+{
+    return "${BENCHMARK_FOLDER_NAME}/";
+}

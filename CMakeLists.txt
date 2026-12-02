@@ -37,6 +37,10 @@ add_library(ImgProcLab STATIC
 			  ${CMAKE_CURRENT_SOURCE_DIR}/src/filters/GaussianFilter.cpp
 			  #${CMAKE_CURRENT_SOURCE_DIR}/include/ImgProc/filters/GaussianFilter.hpp
 
+			  ${CMAKE_CURRENT_SOURCE_DIR}/src/common/BenchmarkWriter.cpp
+			  #${CMAKE_CURRENT_SOURCE_DIR}/include/common/BenchmarkWriter.hpp
+
+
 			  ${CMAKE_CURRENT_SOURCE_DIR}/src/cuda/filters/gaussian/GaussianV1.cu
 			  ${CMAKE_CURRENT_SOURCE_DIR}/src/cuda/filters/gaussian/GaussianV2.cu
               ${CMAKE_CURRENT_SOURCE_DIR}/src/cuda/filters/gaussian/GaussianV3.cu
@@ -64,10 +68,11 @@ add_library(ImgProcLab STATIC
 
 			  )
 
-# to allow nvcc see a variable create in translation(.cu)  unit in some other translation unit(.cu) 
+# to allow nvcc see a variable created in one translation(.cu)  unit in some other translation unit(.cu) 
 set_target_properties(ImgProcLab PROPERTIES CUDA_SEPARABLE_COMPILATION ON)			  
 target_include_directories(ImgProcLab PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(ImgProcLab PUBLIC ${OpenCV_LIBS} CUDA::cudart)
+
 
 #[[
 target_compile_options(ImgProcLab PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-g;-G>  
@@ -99,6 +104,22 @@ elseif(CMAKE_BUILD_TYPE STREQUAL "Debug")
 					                        $<$<COMPILE_LANGUAGE:CXX>:-Wshadow>)
   
 endif()
+
+
+set(BENCHMARK_FOLDER_NAME "${CMAKE_CURRENT_SOURCE_DIR}/app/ImgProcLabDemo/benchmark/results")
+configure_file( "Config.h.in"
+                "${CMAKE_CURRENT_SOURCE_DIR}/include/config.h" )
+
+
+
+
+include(CTest)
+
+if(BUILD_TESTING)
+    add_subdirectory(CTest)
+endif()
+
+
 
 #sudo /usr/local/cuda/filters-13.4/bin/ncu \
 #    --set full \

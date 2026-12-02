@@ -12,8 +12,7 @@ namespace ImgProcLab::detail
         Array<float> m_aCoeficients;
 
         CudaExecutionContext m_eCudaExecutionContext;
-        
     };
-} 
+} // namespace ImgProcLab::detail
 
 #endif

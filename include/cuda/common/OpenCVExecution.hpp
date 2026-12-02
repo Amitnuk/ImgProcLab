@@ -5,14 +5,21 @@
 #include <iostream>
 #include <stdexcept>
 
-enum class Backend
+enum class DEVICE
 {
     CUDA,
     CPU
 };
 
+
+enum class USE
+{
+    MINE,
+    OPENCV
+};
+
 template <typename LaunchFunction>
-float executeOpenCV(LaunchFunction &&launch, const Backend &backend, const bool &bBenchmark, const int &iWarmups = 10, const int &iIterations = 100)
+float executeOpenCV(LaunchFunction&& launch, const DEVICE& backend, const bool& bBenchmark, const int& iWarmups = 10, const int& iIterations = 100)
 {
 
     if(iWarmups < 0 || iIterations <= 0)
@@ -32,7 +39,7 @@ float executeOpenCV(LaunchFunction &&launch, const Backend &backend, const bool 
     throw std::runtime_error("Can not launch comparision while cuda profiling is activated, add -DPROFILE_CUDA=OFF");
 #endif
 
-    if(backend == Backend::CPU)
+    if(backend == DEVICE::CPU)
     {
 
         for(int i = 0; i < iWarmups; i++)
@@ -53,7 +60,7 @@ float executeOpenCV(LaunchFunction &&launch, const Backend &backend, const bool 
         fTimeElapsed /= static_cast<float>(iIterations);
         std::cout << "Average OpenCV CPU Kernel time: " << fTimeElapsed << "ms\n";
     }
-    else if(backend == Backend::CUDA)
+    else if(backend == DEVICE::CUDA)
     {
         for(int i = 0; i < iWarmups; i++)
         {
