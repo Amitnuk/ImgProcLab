@@ -6,7 +6,5 @@ add_executable(ImgProcLabTest
 target_include_directories(ImgProcLabTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries( ImgProcLabTest PRIVATE ImgProcLab )
 
-
-
 enable_testing()
-add_test(NAME App COMMAND ImgProcLabTest "${CMAKE_SOURCE_DIR}/resources/parrot.png" 1 2.5 0 )
+add_test(NAME App COMMAND ImgProcLabTest "${CMAKE_SOURCE_DIR}/resources/parrot.png" 5 2.5 0 )
